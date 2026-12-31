@@ -1,0 +1,161 @@
+//! Sigil-Hvnt3r: a 5x7 bitmap font (the classic one), enough for alert banners on the small
+//! framebuffers. Upper case only; lower case is drawn as upper case, anything else as a space.
+
+const GLYPHS: &[(char, [u8; 5])] = &[
+    (' ', [0x00, 0x00, 0x00, 0x00, 0x00]),
+    ('!', [0x00, 0x00, 0x5F, 0x00, 0x00]),
+    ('(', [0x00, 0x1C, 0x22, 0x41, 0x00]),
+    (')', [0x00, 0x41, 0x22, 0x1C, 0x00]),
+    (',', [0x00, 0x50, 0x30, 0x00, 0x00]),
+    ('-', [0x08, 0x08, 0x08, 0x08, 0x08]),
+    ('.', [0x00, 0x60, 0x60, 0x00, 0x00]),
+    ('/', [0x20, 0x10, 0x08, 0x04, 0x02]),
+    ('0', [0x3E, 0x51, 0x49, 0x45, 0x3E]),
+    ('1', [0x00, 0x42, 0x7F, 0x40, 0x00]),
+    ('2', [0x42, 0x61, 0x51, 0x49, 0x46]),
+    ('3', [0x21, 0x41, 0x45, 0x4B, 0x31]),
+    ('4', [0x18, 0x14, 0x12, 0x7F, 0x10]),
+    ('5', [0x27, 0x45, 0x45, 0x45, 0x39]),
+    ('6', [0x3C, 0x4A, 0x49, 0x49, 0x30]),
+    ('7', [0x01, 0x71, 0x09, 0x05, 0x03]),
+    ('8', [0x36, 0x49, 0x49, 0x49, 0x36]),
+    ('9', [0x06, 0x49, 0x49, 0x29, 0x1E]),
+    (':', [0x00, 0x36, 0x36, 0x00, 0x00]),
+    ('?', [0x02, 0x01, 0x51, 0x09, 0x06]),
+    ('%', [0x23, 0x13, 0x08, 0x64, 0x62]),
+    ('+', [0x08, 0x08, 0x3E, 0x08, 0x08]),
+    ('<', [0x08, 0x14, 0x22, 0x41, 0x00]),
+    ('=', [0x14, 0x14, 0x14, 0x14, 0x14]),
+    ('>', [0x00, 0x41, 0x22, 0x14, 0x08]),
+    ('[', [0x00, 0x7F, 0x41, 0x41, 0x00]),
+    (']', [0x00, 0x41, 0x41, 0x7F, 0x00]),
+    ('_', [0x40, 0x40, 0x40, 0x40, 0x40]),
+    ('*', [0x14, 0x08, 0x3E, 0x08, 0x14]),
+    ('&', [0x36, 0x49, 0x55, 0x22, 0x50]),
+    ('#', [0x14, 0x7F, 0x14, 0x7F, 0x14]),
+    ('A', [0x7E, 0x11, 0x11, 0x11, 0x7E]),
+    ('B', [0x7F, 0x49, 0x49, 0x49, 0x36]),
+    ('C', [0x3E, 0x41, 0x41, 0x41, 0x22]),
+    ('D', [0x7F, 0x41, 0x41, 0x22, 0x1C]),
+    ('E', [0x7F, 0x49, 0x49, 0x49, 0x41]),
+    ('F', [0x7F, 0x09, 0x09, 0x09, 0x01]),
+    ('G', [0x3E, 0x41, 0x49, 0x49, 0x7A]),
+    ('H', [0x7F, 0x08, 0x08, 0x08, 0x7F]),
+    ('I', [0x00, 0x41, 0x7F, 0x41, 0x00]),
+    ('J', [0x20, 0x40, 0x41, 0x3F, 0x01]),
+    ('K', [0x7F, 0x08, 0x14, 0x22, 0x41]),
+    ('L', [0x7F, 0x40, 0x40, 0x40, 0x40]),
+    ('M', [0x7F, 0x02, 0x0C, 0x02, 0x7F]),
+    ('N', [0x7F, 0x04, 0x08, 0x10, 0x7F]),
+    ('O', [0x3E, 0x41, 0x41, 0x41, 0x3E]),
+    ('P', [0x7F, 0x09, 0x09, 0x09, 0x06]),
+    ('Q', [0x3E, 0x41, 0x51, 0x21, 0x5E]),
+    ('R', [0x7F, 0x09, 0x19, 0x29, 0x46]),
+    ('S', [0x46, 0x49, 0x49, 0x49, 0x31]),
+    ('T', [0x01, 0x01, 0x7F, 0x01, 0x01]),
+    ('U', [0x3F, 0x40, 0x40, 0x40, 0x3F]),
+    ('V', [0x1F, 0x20, 0x40, 0x20, 0x1F]),
+    ('W', [0x3F, 0x40, 0x38, 0x40, 0x3F]),
+    ('X', [0x63, 0x14, 0x08, 0x14, 0x63]),
+    ('Y', [0x07, 0x08, 0x70, 0x08, 0x07]),
+    ('Z', [0x61, 0x51, 0x49, 0x45, 0x43]),
+];
+
+fn glyph(c: char) -> [u8; 5] {
+    let c = c.to_ascii_uppercase();
+    GLYPHS
+        .iter()
+        .find(|(g, _)| *g == c)
+        .map(|(_, bits)| *bits)
+        .unwrap_or([0; 5])
+}
+
+/// Width in pixels of `text` at `scale` (6 px per character: 5 + 1 spacing).
+pub fn text_width(text: &str, scale: u32) -> u32 {
+    text.chars().count() as u32 * 6 * scale
+}
+
+/// Draw `text` into a row-major RGB buffer `width` pixels wide, top-left at (x, y).
+pub fn draw_text(
+    buf: &mut [(u8, u8, u8)],
+    width: u32,
+    x: u32,
+    y: u32,
+    text: &str,
+    scale: u32,
+    color: (u8, u8, u8),
+) {
+    let height = buf.len() as u32 / width;
+    for (i, c) in text.chars().enumerate() {
+        let cols = glyph(c);
+        let cx = x + i as u32 * 6 * scale;
+        for (col, bits) in cols.iter().enumerate() {
+            for row in 0..7u32 {
+                if bits >> row & 1 == 0 {
+                    continue;
+                }
+                for dy in 0..scale {
+                    for dx in 0..scale {
+                        let px = cx + col as u32 * scale + dx;
+                        let py = y + row * scale + dy;
+                        if px < width && py < height {
+                            buf[(py * width + px) as usize] = color;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Split `text` into at most `max_lines` lines of at most `cols` characters, on spaces where it can.
+pub fn wrap(text: &str, cols: usize, max_lines: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for word in text.split_whitespace() {
+        let mut word = word.to_string();
+        while word.chars().count() > cols {
+            let head: String = word.chars().take(cols).collect();
+            word = word.chars().skip(cols).collect();
+            if !cur.is_empty() {
+                lines.push(std::mem::take(&mut cur));
+            }
+            lines.push(head);
+        }
+        if cur.is_empty() {
+            cur = word;
+        } else if cur.chars().count() + 1 + word.chars().count() <= cols {
+            cur.push(' ');
+            cur.push_str(&word);
+        } else {
+            lines.push(std::mem::replace(&mut cur, word));
+        }
+    }
+    if !cur.is_empty() {
+        lines.push(cur);
+    }
+    lines.truncate(max_lines);
+    lines
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_wrap() {
+        assert_eq!(
+            wrap("Identity requested in suspicious manner", 21, 3),
+            vec!["Identity requested in", "suspicious manner"]
+        );
+        assert_eq!(wrap("abcdefghij", 4, 5), vec!["abcd", "efgh", "ij"]);
+        assert_eq!(wrap("a b c d", 1, 2), vec!["a", "b"]);
+    }
+
+    #[test]
+    fn test_draw_text_clips() {
+        let mut buf = vec![(0, 0, 0); 10 * 8];
+        draw_text(&mut buf, 10, 6, 0, "HI", 1, (1, 1, 1));
+        assert!(buf.contains(&(1, 1, 1)));
+    }
+}

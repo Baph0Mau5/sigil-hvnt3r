@@ -166,6 +166,7 @@ pub async fn install(
     admin_password: Option<String>,
     reset_config: bool,
     data_dir: Option<String>,
+    sigil_orbic: bool,
 ) -> Result<()> {
     let Some(admin_password) = admin_password else {
         eprintln!(
@@ -190,7 +191,7 @@ pub async fn install(
     println!("done");
 
     let data_dir = data_dir.unwrap_or_else(|| "/data/rayhunter-data".to_string());
-    setup_rayhunter(&admin_ip, reset_config, &data_dir).await
+    setup_rayhunter(&admin_ip, reset_config, &data_dir, sigil_orbic).await
 }
 
 async fn wait_for_telnet(admin_ip: &str) -> Result<()> {
@@ -214,7 +215,12 @@ async fn wait_for_telnet(admin_ip: &str) -> Result<()> {
     Ok(())
 }
 
-async fn setup_rayhunter(admin_ip: &str, reset_config: bool, data_dir: &str) -> Result<()> {
+async fn setup_rayhunter(
+    admin_ip: &str,
+    reset_config: bool,
+    data_dir: &str,
+    sigil_orbic: bool,
+) -> Result<()> {
     let addr = SocketAddr::from_str(&format!("{admin_ip}:{TELNET_PORT}"))?;
     let rayhunter_daemon_bin = crate::get_file!("FILE_RAYHUNTER_DAEMON");
 
@@ -290,6 +296,10 @@ async fn setup_rayhunter(admin_ip: &str, reset_config: bool, data_dir: &str) -> 
     )
     .await?;
 
+    if sigil_orbic {
+        install_sigil_orbic(addr).await?;
+    }
+
     println!("Installation complete. Rebooting device...");
     telnet_send_command(addr, "shutdown -r -t 1 now", "", false)
         .await
@@ -300,6 +310,41 @@ async fn setup_rayhunter(admin_ip: &str, reset_config: bool, data_dir: &str) -> 
         admin_ip
     );
 
+    Ok(())
+}
+
+/// Sigil-Hvnt3r on the Orbic RC400L: USB tethering at boot (sigil-usb.sh, started by the rayhunter_daemon
+/// init script), and one screen UI at a time, chosen at boot (start_qt.sh). The stock start_qt.sh is kept
+/// once as start_qt.sh.stock. The same files as the USB installer (orbic.rs) puts there.
+async fn install_sigil_orbic(addr: SocketAddr) -> Result<()> {
+    telnet_send_file(
+        addr,
+        "/data/rayhunter/scripts/sigil-usb.sh",
+        include_bytes!("../../dist/scripts/sigil-usb.sh"),
+        false,
+    )
+    .await?;
+    telnet_send_command(
+        addr,
+        "[ -e /etc/init.d/start_qt.sh.stock ] || cp /etc/init.d/start_qt.sh /etc/init.d/start_qt.sh.stock",
+        "exit code 0",
+        false,
+    )
+    .await?;
+    telnet_send_file(
+        addr,
+        "/etc/init.d/start_qt.sh",
+        include_bytes!("../../dist/scripts/start_qt.sh"),
+        false,
+    )
+    .await?;
+    telnet_send_command(
+        addr,
+        "chmod 755 /etc/init.d/start_qt.sh /data/rayhunter/scripts/sigil-usb.sh",
+        "exit code 0",
+        false,
+    )
+    .await?;
     Ok(())
 }
 

@@ -77,21 +77,44 @@ There's no Bluetooth: the Orbic doesn't have the hardware, and no amount of firm
 
 ## Install
 
-**Back up first.** The installer replaces `/etc/init.d/start_qt.sh`, the script that starts the stock
-screen UI, and keeps the original next to it as `start_qt.sh.stock`.
+One line. Paste it into a terminal on the computer you'll connect the Orbic to.
 
-1. Download `rayhunter-vX.X.X-PLATFORM.zip` for your computer from this repo's
+**macOS or Linux:**
+
+```sh
+curl -fsSL https://github.com/Baph0Mau5/sigil-hvnt3r/releases/latest/download/install.sh | sh
+```
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://github.com/Baph0Mau5/sigil-hvnt3r/releases/latest/download/install.ps1 | iex
+```
+
+Then do what it says:
+
+1. It downloads the latest release for your computer and checks it. Do this part while you still have
+   internet: an Orbic without a data plan won't give you any.
+2. **Connect to the Orbic** when it asks: turn it on, then join its Wi-Fi or plug it in over USB.
+   It waits for you.
+3. **Type the Orbic's admin password**, the one for its own web page. It's usually printed under the
+   battery. Nothing shows while you type. That's on purpose.
+4. The Orbic reboots. Leave its buttons alone for 5 seconds and Sigil-Hvnt3r takes the screen. Done.
+
+The installer replaces `/etc/init.d/start_qt.sh`, the script that starts the stock screen UI, and keeps
+the original next to it as `start_qt.sh.stock`, which is what [Uninstall](#uninstall) puts back.
+
+<details>
+<summary>Doing it by hand instead</summary>
+
+1. Download `rayhunter-vX.X.X-PLATFORM.zip` for your computer from
    [releases](https://github.com/Baph0Mau5/sigil-hvnt3r/releases). Get that zip, not GitHub's
    "Source code" archive: that one has no installer in it.
-2. Unzip it and open a terminal in its folder.
-3. Connect the Orbic over USB and run:
+2. Unzip it, open a terminal in its folder, and connect to the Orbic (its Wi-Fi or USB).
+3. Run `./installer orbic --admin-password 'your-admin-password'` (on Windows, `.\installer.exe`).
+   On macOS, run `xattr -d com.apple.quarantine installer` first.
 
-   ```sh
-   ./installer orbic --admin-password 'your-admin-password'
-   ```
-
-   The admin password is the one for the Orbic's own web page, usually printed under the battery.
-4. The Orbic reboots. Leave the buttons alone for 5 seconds and Sigil-Hvnt3r takes the screen.
+</details>
 
 To build it yourself, follow Rayhunter's
 [installing from source](https://efforg.github.io/rayhunter/installing-from-source.html). The steps are
